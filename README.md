@@ -1,5 +1,7 @@
 # eRPGfm - Evolutionary RPG File Maker
 
+![exemple](result-example.png)
+
 <p align="justify">The main goal of this project is to practice Evolutionary Algorithms using python.
 In order to do this, an evolutionary approach will be applied to a specific problem.
 In this case, the problem to be solved is to determine the combination of atributes of an NPC from a forum rpg so that, 
