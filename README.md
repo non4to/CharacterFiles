@@ -12,6 +12,7 @@ a probability that states the chances of this enemy winning a fight agaisnt the 
 an easy enemy, so they can give as input 30%. This means this enemy won the Player 30% of the times in X number of
 fights. The code will output the atributes of such enemy.</p>
 
+## SYSTEM
 <p align="justify">In this system there are for atributes: POWER, PRECISION, DEFENSE and CONSTITUION.</p>
 
 * POWER -> Used to calculate damage
@@ -40,3 +41,28 @@ fights. The code will output the atributes of such enemy.</p>
 * Bonus Point depeding on the Race. Here this bonus is considered by the distribution of lvl+1 points. The extra point is the bonus point.
 
 *** During a battle the reference player always attacks first.
+
+## TOOLS
+
+    - [Python] Main language
+
+## HOW TO USE
+
+    - git clone repo
+    - Open input.json and adjust parameters.
+
+        {
+        "reference": [POWER:int, PRECISION:int, DEFENSE:int, CONSTITUTION:int], 
+        "goal": DESIRED_PERCENTAGE_OF_NPC_WINS:float,
+        "battle_number": NUMBER_OF_BATTLES_BETWEEN_REFERENCE_AND_EACH_INDIVIDUAL_OF_POPULATION:int,
+        "pop_size": POPULATION_SIZE:int,
+        "gen": MAXIMUM_NUMBER_OF_GENERATION:int,
+        "elitism": PERCENTAGE_OF_ELITISM_IN_POPULATIONS:float,
+        "mut_prob": MUTATION_PERCENTAGE_PROBABILITY:float
+        }
+    
+    - python3 main.py
+
+## STATUS
+    - Finished
+    - Maybe Future: Apply novelty index to get NPCs with varied builds.

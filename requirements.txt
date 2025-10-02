@@ -1,0 +1,4 @@
+DateTime==5.5
+pytz==2025.2
+uuid==1.30
+zope.interface==8.0.1
