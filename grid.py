@@ -1,49 +1,49 @@
-import typing
+import numpy as np
 
-class Grid():
-    def __init__(self,x_size:int, y_size:int) -> None:
-        self.x_size:int = x_size
-        self.y_size:int = y_size
-        self.currentGrid:list[list[dict[str, object]]] = self.build_grid()
-        self.oldGrids:list[list[list[dict[str, object]]]] = []
-
-    def build_grid(self):
-        # grid = {}
-        grid: list[list[dict[str, object]]] = [
-            [
-                {
-                } for _ in range(self.x_size)
-            ] for _ in range(self.y_size)
-        ]
-        return grid
-
-    def get_neighbors(self,x,y):
+class Map():
+    def __init__(self, x_size:int, y_size:int) -> None:
+        self.x_size = x_size
+        self.y_size = y_size
+        self.grid = np.empty((y_size, x_size), dtype=object)
+        
+    def __str__(self):
+        """Prints grid"""
+        lines = []
+        lines.append(f"Grid {self.x_size}x{self.y_size}")
+        lines.append("=" * (self.x_size * 8 + 1))
+        
+        for y in range(self.y_size):
+            row = "|"
+            for x in range(self.x_size):
+                cell = self.grid[y, x]
+                if cell is None:
+                    row += "  None |"
+                else:
+                    # Se for GAindividual, mostra o fitness
+                    if hasattr(cell, 'fit'):
+                        row += f" {cell.fit:5.1f}|"
+                    else:
+                        row += f" {str(cell)[:5]:>5}|"
+            lines.append(row)
+            lines.append("-" * (self.x_size * 8 + 1))
+        
+        return "\n".join(lines)
+        
+    def get_neighbors(self, x, y):
         neighbors = []
-        if x==0 and y==0:
-            neighbors=((0,1),(1,0),(1,1))
-        elif x==0 and y==self.y_size-1:
-            neighbors=((0,self.y_size-2),(1,self.y_size-2),(1,self.y_size-1))
-        elif x==self.x_size-1 and y==0:
-            neighbors=((self.x_size-2,0),(self.x_size-2,1),(self.x_size-1,1))
-        elif x==self.x_size-1 and y==self.y_size-1:
-            neighbors=((self.x_size-1,self.y_size-2),(self.x_size-2,self.y_size-2),(self.x_size-2,self.y_size-1))
-        elif x == 0 and y != self.y_size-1:
-            for ix in range(0, 2):
-                for iy in range(-1, 2):
-                    if not (ix == 0 and iy == 0):
-                        neighbors.append((x + ix, y + iy))
-        elif y == 0 and x != self.x_size-1:
-            for ix in range(-1, 2):
-                for iy in range(0, 2):
-                    if not (ix == 0 and iy == 0):
-                        neighbors.append((x + ix, y + iy))
-        else:
-            for ix in range(-1, 2):
-                for iy in range(-1, 2):
-                    if not (ix == 0 and iy == 0):
-                        neighbors.append((x + ix, y + iy))
-        return neighbors 
+        # Iterar em todas as 8 direções possíveis
+        for dx in [-1, 0, 1]:
+            for dy in [-1, 0, 1]:
+                if dx == 0 and dy == 0:  # Pula a própria célula
+                    continue
+                    
+                nx, ny = x + dx, y + dy
+                
+                # Verifica se está dentro dos limites
+                if 0 <= nx < self.x_size and 0 <= ny < self.y_size:
+                    neighbors.append((nx, ny))
+        return neighbors
     
 if __name__ == "__main__":
-    G = Grid(x_size=5,y_size=5)
-    print(G.currentGrid)
+    G = Map(10,10)
+    print(G.grid[0][1])

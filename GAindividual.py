@@ -127,19 +127,18 @@ class GAindividual(Character):
 
     def __init__(self, pdr: int, pre: int, defe: int, con: int, born_in: int):
         super().__init__(pdr, pre, defe, con)
+        self.id = uuid.uuid4().hex[:4]
         self.fit = 9876543210
         self.born_in=born_in #which generation was born
 
     def __str__(self) -> str:
-        return (f"Fit = {self.fit}, Born in = {self.born_in}, Level {self.lvl} [{self.pdr},{self.pre},{self.defe},{self.con}], [{self.proportion[0]} | {self.proportion[1]} | {self.proportion[2]} | {self.proportion[3]}]")
+        return (f"Id = {self.id}, Fit = {self.fit}, Born in = {self.born_in}, Level {self.lvl} [{self.pdr},{self.pre},{self.defe},{self.con}], [{self.proportion[0]} | {self.proportion[1]} | {self.proportion[2]} | {self.proportion[3]}]")
     
     def __eq__(self, other: object) -> bool:
-        if isinstance(other, Character):        
-            for i in range(0,len(self.gene)):
-                if self.gene[i] != other.gene[i]:
-                    return False
-            return True
+        if isinstance(other, GAindividual):
+            return self.id == other.id
         return False
+
 
 if __name__ == "__main__":
     pass
