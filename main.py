@@ -7,7 +7,7 @@ from GAindividual import GAindividual, Character
 class GAtoolbox():
     """Toolbox used to integrate GA methods to the code"""
     
-    def __init__(self, reference:Character, goal:float, battle_number:int=1000, pop_size:int=100, gen:int=300, elitism:float=5, mut_prob:float=3):
+    def __init__(self, method:str, reference:Character, goal:float, battle_number:int, gen:int, mut_prob:float, params:dict[str:float]):
         """[ref] -> reference character\\
         [goal] -> % of wins desired for output character\\
         [battle_number] -> how many times reference character will battle each character of the population\\
@@ -18,11 +18,11 @@ class GAtoolbox():
         self.ref = reference
         self.battle_number = battle_number
         self.goal = int(goal*battle_number/100) #number of desided wins out of battle_number
-        self.pop_size = pop_size
+        self.pop_size = params["ga_pop_size"]
         self.gen = gen
-        self.elite_num = int(elitism*pop_size/100) #number of elites in a population
+        self.elite_num = int(params["ga_elitism"]*params["ga_pop_size"]) #number of elites in a population
         if self.elite_num == 0: self.elite_num = 1
-        self.mut_prob = mut_prob/100
+        self.mut_prob = mut_prob
         self.pop = self.generate_initial_population()
         self.best = []
 
@@ -36,7 +36,6 @@ class GAtoolbox():
                       Mutation probability: {self.mut_prob}
                       Number of best NPCs: {len(self.best)}""")
         return parameters
-
 
     def generate_initial_population(self) -> list[GAindividual]:
         """Generates a population of individuals that have different atribute distributions."""
@@ -138,9 +137,52 @@ class GAtoolbox():
                 while mutation_value==0:
                     mutation_value = rd.randint(-10,10)
                 char_gene[i] += mutation_value
+        character.set_atributes(atribute_list=char_gene)
         return character
          
     def evolve(self):
+        """Evolutionary Loop"""
+        
+        for g in range(0,self.gen+1):
+            print(f"Generation {g}")
+            
+            #evaluate current population
+            for indiv in self.pop:
+                indiv.fix_min_atributes()
+                indiv.atrib_proportion()
+                indiv.fit = self.evaluation(character=indiv)
+                if (indiv.fit<=10) and (indiv not in self.best): 
+                    #Save a list with individuals with fit less than 10
+                    self.best.append(copy.copy(indiv)) 
+                    
+            #selection
+            self.pop = sorted(self.pop, key=lambda x: x.fit) #Sorts population according to fit value
+            while len(self.pop)>self.pop_size:               #Remove individuals with the worst fit until the population number is normalized
+                self.pop.remove(self.pop[-1]) 
+
+            if (g==self.gen): break                          #Breaks loop if last gen is reached
+
+            #crossover & mutation
+            """Crossover is done by randomly picking two individuals"""
+            for i in range (int(self.pop_size/2)):
+                #pick parents
+                parent1 = rd.choice(self.pop)
+                parent2 = rd.choice(self.pop)
+                while parent2==parent1:
+                    parent2 = rd.choice(self.pop)
+                #crossover
+                child = self.crossover(char1=parent1, char2=parent2, gen=g)
+                #mutation
+                child = self.mutation(character=child)
+                #add to population
+                if child not in self.pop:
+                    self.pop.append(child)
+
+        #output archive
+        self.best = sorted(self.best, key=lambda x: x.fit)
+        self.output_archive()
+        
+    def cGA_evolve(self):
         """Evolutionary Loop"""
         
         for g in range(0,self.gen+1):
@@ -211,13 +253,24 @@ def start():
                        data["reference"][3],
                        0)
 
+    if data["method"] not in["cga","ga"]:
+        raise ValueError("Methods available are: 'cga' or 'ga'. Please type one of them in 'input.json'")
+    else:
+        params = {
+            "ga_elitism":data["ga_elitism"],
+            "ga_pop_size":data["ga_pop_size"],
+            "cga_grid_size":data["cga_grid_size"]
+        }
+        
     GA = GAtoolbox(reference    =ref, 
+                   params       =params,
                    goal         =data["goal"], 
                    battle_number=data["battle_number"],
-                   pop_size     =data["pop_size"],
                    gen          =data["gen"],
-                   elitism      =data["elitism"],
-                   mut_prob     =data["mut_prob"])
+                   method       =data["method"],
+                   mut_prob     =data["mut_prob"]
+                   )
+    
     GA.evolve()
 
 if __name__ == "__main__":

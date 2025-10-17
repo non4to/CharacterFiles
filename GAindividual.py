@@ -42,6 +42,9 @@ class Character():
         """Calculates the proportion of each atribute considering the sum of all atributes"""
         proportion = []
         total = sum(self.gene)
+        if total < 1:
+            self.fix_min_atributes()
+            total = sum(self.gene)
         for atribute in self.gene:
             proportion.append(round(atribute/total,2))
         return proportion
@@ -50,18 +53,18 @@ class Character():
         """Check if each attribute has the minimum value and adjust it."""
         if self.pdr < 1: self.pdr = 1
         if self.pre < 1: self.pre = 1
-        if self.defe < 1: self.defe =1
+        if self.defe < 1: self.defe = 1
         if self.con < 3: self.con += (3 - self.con)
+        self.gene = [self.pdr, self.pre, self.defe, self.con] 
         self.update_lvl()
 
     def set_atributes (self, atribute_list:list[int]) -> None:
-        """Set atributtes according to a given list and calculates the level."""
+        """Set atributtes according to a given list, and checks if follow rules."""
         self.pdr = atribute_list[0]
         self.pre = atribute_list[1]
         self.defe = atribute_list[2]
         self.con = atribute_list[3]
-        self.gene = [self.pdr, self.pre, self.defe, self.con] 
-        self.update_lvl()
+        self.fix_min_atributes()
 
     def attack(self, target:"Character") -> bool:
         """The attacker calls this function and gives its target as argument.
